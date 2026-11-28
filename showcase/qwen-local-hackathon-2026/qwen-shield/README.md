@@ -9,7 +9,7 @@ It beats two widely used open-source detectors and a 20x larger Qwen without fin
 flagged none of 50 real emails (the best detector flagged 62 %).
 
 Model: [qasim-tmc/qwen-shield-1.7b](https://huggingface.co/qasim-tmc/qwen-shield-1.7b) ·
-Code: [github.com/Qasimali20/Qwen-Shield](https://github.com/Qasimali20/Qwen-Shield) · Licence: Apache-2.0
+Code: [github.com/Qasimali20/Qwen-Shield](https://github.com/Qasimali20/Qwen-Shield) · Demo video: [LinkedIn](https://www.linkedin.com/posts/muhammad-qasim-ali_qwenlocalhackathon-qwen-agenticai-ugcPost-7532434880744382464-5cbb) · Licence: Apache-2.0
 
 ## What it does
 

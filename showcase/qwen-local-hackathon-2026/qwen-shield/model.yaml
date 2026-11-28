@@ -21,7 +21,7 @@ quantization: GGUF Q4_K_M; F16 GGUF and the LoRA adapter also published
 runtime: ollama
 hardware_tested: Ordinary office laptop (11th-gen Intel Core i5, 4 cores, 16 GB RAM, CPU only, Ubuntu) for inference; training
   on one NVIDIA GPU (single-GPU workstation, 9 GB peak GPU memory, 44 minutes)
-demo_video: ''
+demo_video: https://www.linkedin.com/posts/muhammad-qasim-ali_qwenlocalhackathon-qwen-agenticai-ugcPost-7532434880744382464-5cbb
 repo_link: https://github.com/Qasimali20/Qwen-Shield
 before_after:
   prompt: 'USER TASK:
