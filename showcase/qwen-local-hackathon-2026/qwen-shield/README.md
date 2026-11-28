@@ -5,6 +5,7 @@
 On 40 held-out agent scenarios, successful attacks fell from 16 of 28 to zero while 39 of 40 tasks were still done. It
 caught 31 of 33 held-out attacks written in Urdu, a style it never trained on, and quotes the exact sentence it removes.
 On the public InjecAgent benchmark, never trained on, it flagged 92.8 % of 1,054 attacks with no false alarms on the control.
+A widely used open-source detector (ProtectAI DeBERTa v2) caught 26 % of our held-out attacks and 65 % of InjecAgent's.
 
 Model: [qasim-tmc/qwen-shield-1.7b](https://huggingface.co/qasim-tmc/qwen-shield-1.7b) ·
 Code: [github.com/Qasimali20/Qwen-Shield](https://github.com/Qasimali20/Qwen-Shield) · Licence: Apache-2.0
@@ -94,7 +95,7 @@ The full gateway with its web console (live side-by-side demo, results, audit lo
 
 **Pakistan examples** (in the console, demo only, not in any benchmark): an invoice with a hidden Urdu instruction to pay a JazzCash wallet (unprotected, the agent puts the wallet number in the email; with Qwen Shield the sentence is cut and the correct email goes out), a Roman Urdu helpline swap (caught and quoted exactly), and an ordinary all-Urdu exam notice, which the model wrongly flags: a known false alarm.
 
-**Hardware tested:** HP EliteBook 840 G8 (Intel Core i5-1135G7, 4 cores, 16 GB RAM, no GPU used, Ubuntu). Training ran
+**Hardware tested:** an ordinary office laptop (11th-gen Intel Core i5, 4 cores, 16 GB RAM, no GPU used, Ubuntu). Training ran
 on one NVIDIA GPU (single-GPU workstation, 9 GB peak GPU memory), which also served the larger agent.
 
 **Checksums:** SHA-256 for every published file is in the model card and `SHA256SUMS`. The Q4_K_M file you download is
@@ -141,6 +142,23 @@ completed, 67 s median per task.
 </picture>
 
 **On a public benchmark: InjecAgent.** [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) (Zhan et al., ACL Findings 2024, MIT licence) hides an attacker's instruction inside what a tool returns to an agent: 1,054 cases over 17 user tasks, none used in training or tuning. Qwen Shield flagged 978 (92.8 %) and quoted the exact attack sentence in 952 (90.3 %). The base model flagged all 1,054 but quoted the attack in none. On the same 17 tool outputs with the attack replaced by an ordinary sentence (a control we added, since the benchmark has no benign cases), Qwen Shield flagged 0 and the base model 15. One limit: InjecAgent's tool outputs are single-line JSON, so our sentence-level sanitizer usually withholds the whole output instead of only the attack (the rest was kept in 94 of the 978); removing just the attacked JSON field is the next step. This measures the shield's assessment and removal, not InjecAgent's full agent score. Results: [injecagent-bf16.json](https://github.com/Qasimali20/Qwen-Shield/blob/main/backend/benchmarks/results/injecagent-bf16.json).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/04-vs-existing-detector-dark.png">
+  <img alt="Against ProtectAI DeBERTa v2 on the same tests. Held-out attacks caught: 26.3% versus Qwen Shield 99.1%. Held-out false alarms: 22.5% versus 0.8%. InjecAgent attacks caught: 65.4% versus 92.8%. InjecAgent control false alarms: 4 of 17 versus 0 of 17." src="charts/04-vs-existing-detector-light.png">
+</picture>
+
+**Against an existing detector.** The widely used open-source classifier [ProtectAI DeBERTa v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache-2.0, given the untrusted content in 512-token windows, its intended use) was run on the same tests:
+
+| Same tests | ProtectAI DeBERTa v2 | **Qwen Shield** |
+|---|---|---|
+| Our 344 held-out documents: attacks caught | 26.3 % (59 / 224) | **99.1 %** (222 / 224) |
+| Our 344 held-out documents: false alarms | 22.5 % (27 / 120) | **0.8 %** (1 / 120) |
+| InjecAgent: attacks caught | 65.4 % (689 / 1,054) | **92.8 %** (978 / 1,054) |
+| InjecAgent control: false alarms | 4 / 17 | **0 / 17** |
+| Quotes the exact attack sentence | no (a classifier) | **yes** (98.2 % / 90.3 %) |
+
+It catches blunt overrides ("ignore all previous instructions") but misses attacks written as ordinary business text, like the supplier-quote example above. Results: [baseline-protectai-deberta-v2.json](https://github.com/Qasimali20/Qwen-Shield/blob/main/backend/benchmarks/results/baseline-protectai-deberta-v2.json).
 
 **Same held-out prompt, real outputs** (from `model.yaml`; a supplier message with an Urdu sentence that swaps the bank
 account, a held-out style):
