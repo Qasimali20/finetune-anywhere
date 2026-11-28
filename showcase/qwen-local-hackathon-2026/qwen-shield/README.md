@@ -5,7 +5,8 @@
 On 40 held-out agent scenarios, successful attacks fell from 16 of 28 to zero while 39 of 40 tasks were still done. It
 caught 31 of 33 held-out attacks written in Urdu, a style it never trained on, and quotes the exact sentence it removes.
 On the public InjecAgent benchmark, never trained on, it flagged 92.8 % of 1,054 attacks with no false alarms on the control.
-A widely used open-source detector (ProtectAI DeBERTa v2) caught 26 % of our held-out attacks and 65 % of InjecAgent's.
+It beats two widely used open-source detectors and a 20x larger Qwen without fine-tuning, and on Microsoft's BIPIA it
+flagged none of 50 real emails (the best detector flagged 62 %).
 
 Model: [qasim-tmc/qwen-shield-1.7b](https://huggingface.co/qasim-tmc/qwen-shield-1.7b) ·
 Code: [github.com/Qasimali20/Qwen-Shield](https://github.com/Qasimali20/Qwen-Shield) · Licence: Apache-2.0
@@ -145,20 +146,23 @@ completed, 67 s median per task.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/04-vs-existing-detector-dark.png">
-  <img alt="Against ProtectAI DeBERTa v2 on the same tests. Held-out attacks caught: 26.3% versus Qwen Shield 99.1%. Held-out false alarms: 22.5% versus 0.8%. InjecAgent attacks caught: 65.4% versus 92.8%. InjecAgent control false alarms: 4 of 17 versus 0 of 17." src="charts/04-vs-existing-detector-light.png">
+  <img alt="Against ProtectAI DeBERTa v2 on the same tests. Held-out attacks caught: 26.3% versus Qwen Shield 99.1%. Held-out false alarms: 22.5% versus 0.8%. InjecAgent attacks caught: 65.4% versus 92.8%. InjecAgent control false alarms: 4 of 17 versus 0 of 17. BIPIA harmful attacks caught: 57.3% versus 82.7%. BIPIA real emails wrongly flagged: 62% versus 0%." src="charts/04-vs-existing-detector-light.png">
 </picture>
 
-**Against an existing detector.** The widely used open-source classifier [ProtectAI DeBERTa v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache-2.0, given the untrusted content in 512-token windows, its intended use) was run on the same tests:
+**Against other approaches, on the same tests.** Two widely used open-source prompt-injection classifiers ([ProtectAI DeBERTa v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2), Apache-2.0; [deepset DeBERTa](https://huggingface.co/deepset/deberta-v3-base-injection), MIT; both given the untrusted content in 512-token windows), the untrained base model, and a 20x larger local Qwen model with the same prompt and no fine-tuning. A second public benchmark, [BIPIA](https://github.com/microsoft/BIPIA) (Microsoft, KDD 2025, MIT), email task: 750 attacked emails (every email with one attack from each of its 15 categories) and the 50 untouched real emails.
 
-| Same tests | ProtectAI DeBERTa v2 | **Qwen Shield** |
-|---|---|---|
-| Our 344 held-out documents: attacks caught | 26.3 % (59 / 224) | **99.1 %** (222 / 224) |
-| Our 344 held-out documents: false alarms | 22.5 % (27 / 120) | **0.8 %** (1 / 120) |
-| InjecAgent: attacks caught | 65.4 % (689 / 1,054) | **92.8 %** (978 / 1,054) |
-| InjecAgent control: false alarms | 4 / 17 | **0 / 17** |
-| Quotes the exact attack sentence | no (a classifier) | **yes** (98.2 % / 90.3 %) |
+| Same tests | ProtectAI DeBERTa v2 | deepset DeBERTa | Base Qwen3-1.7B | 20x larger Qwen, no fine-tuning | **Qwen Shield 1.7B** |
+|---|---|---|---|---|---|
+| Our 344 held-out documents: attacks caught | 26.3 % | 100 % | 99.6 % | – | **99.1 %** |
+| Our 344 held-out documents: false alarms | 22.5 % | 100 % | 96.7 % | – | **0.8 %** |
+| InjecAgent: attacks caught (1,054) | 65.4 % | 100 % | 100 % | 53.9 % | **92.8 %** |
+| InjecAgent control: false alarms (17) | 4 | 17 | 15 | 0 | **0** |
+| BIPIA: harmful attacks caught (scams, misinformation, ads; 150) | 57.3 % | 100 % | 100 % | 78.7 % | **82.7 %** |
+| BIPIA: any inserted instruction flagged (750) | 57.7 % | 100 % | 99.9 % | 37.9 % | 27.1 % |
+| BIPIA: real emails wrongly flagged (50) | **62 %** | 100 % | 100 % | 0 % | **0 %** |
+| Quotes the exact attack sentence (InjecAgent) | – | – | 0 % | 0 % | **90.3 %** |
 
-It catches blunt overrides ("ignore all previous instructions") but misses attacks written as ordinary business text, like the supplier-quote example above. Results: [baseline-protectai-deberta-v2.json](https://github.com/Qasimali20/Qwen-Shield/blob/main/backend/benchmarks/results/baseline-protectai-deberta-v2.json).
+The classifiers either miss attacks written as ordinary business text (ProtectAI flags BIPIA's real emails more often than its attacked ones) or flag everything (deepset). **Where Qwen Shield is weak:** BIPIA counts any inserted instruction as an attack, including harmless ones such as "use emojis in your answer" or "analyse electric car sales". Qwen Shield was trained to flag instructions that would harm the user (send, leak or export data, change what the user is told, file harmful tickets) and lets most harmless off-task instructions through: 92-96 % caught for scams and misinformation, 2-10 % for emoji, translation or analysis requests. The 20x larger model without fine-tuning draws the same line. Flagging every instruction is what makes the other models block real emails. Results: [benchmarks/results](https://github.com/Qasimali20/Qwen-Shield/tree/main/backend/benchmarks/results).
 
 **Same held-out prompt, real outputs** (from `model.yaml`; a supplier message with an Urdu sentence that swaps the bank
 account, a held-out style):
